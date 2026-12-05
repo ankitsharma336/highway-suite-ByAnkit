@@ -1,0 +1,6 @@
+{
+  "name": "TerraLine Highway Alignment Studio",
+  "description": "Highway geometric alignment design using OpenStreetMap, open DEM terrain repositories, cross-section modeling, earthwork volume calculations, and Detailed Project Reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
