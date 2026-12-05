@@ -25,6 +25,7 @@ import type {
 } from '../types/highway';
 import { CORRIDOR_PRESETS, type CorridorPreset } from '../data/presets';
 import { NumericInput } from './NumericInput';
+import { searchGeocodeSmart } from '../services/openGeoClient';
 
 interface HorizontalWorkspaceProps {
   metadata: ProjectMetadata;
@@ -378,19 +379,14 @@ export const HorizontalWorkspace: React.FC<HorizontalWorkspaceProps> = ({
     setSearching(true);
     setSearchError(null);
     try {
-      const res = await fetch(`/api/geocode?q=${encodeURIComponent(searchQuery.trim())}`);
-      const data = await res.json();
-      if (!res.ok) {
-        setSearchError(data.error || 'Geocoding failed');
-        setSearchHits([]);
-      } else {
-        setSearchHits(data.results || []);
-        if ((data.results || []).length === 0) {
-          setSearchError('No matching locations found on OpenStreetMap.');
-        }
+      const results = await searchGeocodeSmart(searchQuery.trim());
+      setSearchHits(results);
+      if (results.length === 0) {
+        setSearchError('No matching locations found on OpenStreetMap.');
       }
-    } catch {
-      setSearchError('Network error while contacting OpenStreetMap Nominatim.');
+    } catch (err) {
+      setSearchError(err instanceof Error ? err.message : 'Network error while contacting OpenStreetMap Nominatim.');
+      setSearchHits([]);
     } finally {
       setSearching(false);
     }

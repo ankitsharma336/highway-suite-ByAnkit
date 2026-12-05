@@ -19,6 +19,7 @@ import {
   computeSuperelevationProfile,
   computeVerticalAlignment,
 } from './engine/highwayEngine';
+import { fetchDemElevationsSmart } from './services/openGeoClient';
 import type {
   CrossSectionTemplate,
   DemRepository,
@@ -131,19 +132,10 @@ export default function App() {
         const chunkSize = 720;
         for (let i = 0; i < points.length; i += chunkSize) {
           const chunk = points.slice(i, i + chunkSize);
-          const timeoutId = setTimeout(() => controller.abort(), 18000);
+          const timeoutId = setTimeout(() => controller.abort(), 25000);
           try {
-            const response = await fetch('/api/elevation', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ points: chunk, source }),
-              signal: controller.signal,
-            });
-            const payload = await response.json();
-            if (!response.ok) {
-              throw new Error(payload?.error || `DEM query failed (${response.status})`);
-            }
-            allElevations.push(...(payload.elevations as number[]));
+            const payload = await fetchDemElevationsSmart(chunk, source, controller.signal);
+            allElevations.push(...payload.elevations);
             note = payload.resolutionNote || payload.sourceUsed || source;
           } finally {
             clearTimeout(timeoutId);
